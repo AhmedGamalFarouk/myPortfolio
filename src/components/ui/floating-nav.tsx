@@ -42,33 +42,21 @@ export function FloatingNav() {
   const isClickScrolling = useRef(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Set up intersection observer to detect active section on scroll
+  // Highlight the section being read. Sections differ too much in height for visible-share thresholds.
   useEffect(() => {
-    const handleIntersection = (entries: IntersectionObserverEntry[]) => {
+    const handleScroll = () => {
       if (isClickScrolling.current) return;
 
-      const visibleEntries = entries.filter((entry) => entry.isIntersecting);
-      if (visibleEntries.length > 0) {
-        visibleEntries.sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        const targetId = visibleEntries[0].target.id;
-        if (targetId) {
-          setActiveSection(targetId);
-        }
-      }
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const passed = navItems.filter((item) => {
+        const element = document.getElementById(item.id);
+        return element && (atEnd || element.getBoundingClientRect().top <= window.innerHeight * 0.4);
+      });
+      const current = passed.at(-1);
+      if (current) setActiveSection(current.id);
     };
 
-    const observer = new IntersectionObserver(handleIntersection, {
-      root: null,
-      rootMargin: "-20% 0px -40% 0px",
-      threshold: [0.1, 0.25, 0.5, 0.75],
-    });
-
-    navItems.forEach((item) => {
-      const element = document.getElementById(item.id);
-      if (element) {
-        observer.observe(element);
-      }
-    });
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     const handleHashChange = () => {
       const hash = window.location.hash.replace("#", "");
@@ -80,7 +68,7 @@ export function FloatingNav() {
     window.addEventListener("hashchange", handleHashChange);
 
     return () => {
-      observer.disconnect();
+      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("hashchange", handleHashChange);
       if (scrollTimeoutRef.current) {
         clearTimeout(scrollTimeoutRef.current);

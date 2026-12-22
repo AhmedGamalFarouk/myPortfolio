@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/**",
     "node_modules/**",
+    // Kilo Code keeps full copies of the repo in here.
+    ".kilo/**",
   ]),
 ]);
 

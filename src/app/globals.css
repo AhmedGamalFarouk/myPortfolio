@@ -26,7 +26,8 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden would stop the project panels from sticking. */
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
@@ -42,4 +43,44 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 128px 128px;
+}
+
+/* ---- Project panels ---- */
+
+/* The capture's own shadow stops at the image border, so fade it out. */
+.soft-edges {
+  mask:
+    linear-gradient(#000 95%, transparent),
+    linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+
+/* On screens tall enough to hold a whole panel, each one fills the hero's frame and slides over the last. */
+@media (min-width: 64rem) and (min-height: 43rem) {
+  .project-panel {
+    position: sticky;
+    top: 1.5rem;
+    height: calc(100dvh - 3rem);
+  }
+
+  /* A panel you tab back into must not stay hidden under the next one. */
+  .project-panel:has(:focus-visible) {
+    z-index: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 var(--rise, 6rem);
+  }
 }
